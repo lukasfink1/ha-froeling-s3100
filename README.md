@@ -64,9 +64,9 @@ connected, do not connect other tools to the bridge.
 1. HACS → ⋮ → *Custom repositories* → add `https://github.com/Alexander423/ha-froeling-s3100` with type *Integration*.
 2. Install **Fröling Lambdatronic S3100** and restart Home Assistant.
 3. *Settings → Devices & services → Add integration → Fröling Lambdatronic S3100*.
-4. Enter a serialx URL such as `socket://HOST:4196` or
-   `esphome://HOST:6053/?port_name=Fröling`. Home Assistant URLs such as
-   `esphome-hass://...` and other serialx-supported URLs are passed through.
+4. Select the detected USB or ESPHome serial port. For an unlisted serial
+   device server, use **Enter manually** and provide its serialx URL, for
+   example `socket://HOST:4196`.
 
 Setup checks that the controller answers. The first start takes about 30 seconds,
 because the controller transmits its whole configuration at 9600 baud.

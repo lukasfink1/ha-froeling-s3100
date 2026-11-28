@@ -28,7 +28,7 @@ _LOGGER = logging.getLogger(__name__)
 
 CONNECTION_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_URL): selector.TextSelector(),
+        vol.Required(CONF_URL): selector.SerialPortSelector(),
     }
 )
 
@@ -57,7 +57,7 @@ class FroelingConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask for the address of the serial bridge."""
+        """Ask which serial port the S3100 is connected to."""
         errors: dict[str, str] = {}
         if user_input is not None:
             user_input = _normalize(user_input)
@@ -72,7 +72,7 @@ class FroelingConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Change the address of the serial bridge."""
+        """Change the serial port used by the S3100."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:

@@ -9,6 +9,7 @@ import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.selector import SerialPortSelector
 
 from custom_components.froeling_s3100.const import (
     CONF_ENABLE_WRITES,
@@ -31,6 +32,7 @@ def short_probe() -> None:
 async def test_user_flow(hass: HomeAssistant, simulator: SimulatedController) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
+    assert isinstance(next(iter(result["data_schema"].schema.values())), SerialPortSelector)
     with patch("custom_components.froeling_s3100.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_URL: f" socket://127.0.0.1:{simulator.port} "}

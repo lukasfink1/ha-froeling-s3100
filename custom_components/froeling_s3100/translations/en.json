@@ -3,18 +3,18 @@
     "step": {
       "user": {
         "title": "Connect Fröling Lambdatronic S3100",
-        "description": "Enter a serialx URL such as socket://192.168.1.2:4196 or esphome://... .",
+        "description": "Select the serial port connected to the S3100. You can also enter a serialx URL manually for a serial device server.",
         "data": {
-          "url": "Connection URL"
+          "url": "Serial port"
         },
         "data_description": {
-          "url": "Any serialx-supported URL, including socket://, esphome:// and esphome-hass://."
+          "url": "Choose a detected USB or ESPHome serial port, or enter a serialx URL manually (for example socket://192.168.1.2:4196)."
         }
       },
       "reconfigure": {
         "title": "Change connection",
         "data": {
-          "url": "Connection URL"
+          "url": "Serial port"
         },
         "data_description": {
           "url": "Any serialx-supported URL, including socket://, esphome:// and esphome-hass://."
