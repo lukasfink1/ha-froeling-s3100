@@ -9,8 +9,8 @@
           "port": "Port"
         },
         "data_description": {
-          "host": "Hostname oder IP-Adresse des RS232-Ethernet-Wandlers.",
-          "port": "TCP-Port des Wandlers (Waveshare-Standard: 4196)."
+          "host": "Host, TCP-Adresse oder serialx-URL (zum Beispiel esphome://... oder esphome-hass://...).",
+          "port": "TCP-Port des Wandlers (bei URL ignoriert; Waveshare-Standard: 4196)."
         }
       },
       "reconfigure": {
@@ -20,8 +20,8 @@
           "port": "Port"
         },
         "data_description": {
-          "host": "Hostname oder IP-Adresse des RS232-Ethernet-Wandlers.",
-          "port": "TCP-Port des Wandlers (Waveshare-Standard: 4196)."
+          "host": "Host, TCP-Adresse oder serialx-URL (zum Beispiel esphome://... oder esphome-hass://...).",
+          "port": "TCP-Port des Wandlers (bei URL ignoriert; Waveshare-Standard: 4196)."
         }
       }
     },

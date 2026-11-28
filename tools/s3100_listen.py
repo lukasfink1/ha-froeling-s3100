@@ -11,11 +11,13 @@ Change a setting on the boiler display and watch which frames arrive.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
-import socket
 import sys
 import time
 from pathlib import Path
+
+import serialx
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
@@ -42,15 +44,17 @@ def describe(command: str, p: bytes) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("host")
-    parser.add_argument("--port", type=int, default=4196)
+    parser.add_argument("url", help="serialx URL (for example socket://host:4196 or esphome://...)")
     parser.add_argument("--out", type=Path, default=Path("captures"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     log_path = args.out / f"listen-{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
 
-    sock = socket.create_connection((args.host, args.port), timeout=5)
-    sock.settimeout(1.0)
+    asyncio.run(listen(args.url, log_path))
+
+
+async def listen(url: str, log_path: Path) -> None:
+    reader, writer = await serialx.open_serial_connection(url=url, baudrate=9600)
     frames = FrameParser()
     last: dict[str, bytes] = {}
     print(f"Listening (sending nothing). Log: {log_path}. Ctrl+C to stop.")
@@ -58,7 +62,7 @@ def main() -> None:
         try:
             while True:
                 try:
-                    data = sock.recv(4096)
+                    data = await asyncio.wait_for(reader.read(4096), timeout=1)
                 except TimeoutError:
                     continue
                 if not data:
@@ -85,7 +89,8 @@ def main() -> None:
                     print(f"{stamp} {frame.command} {describe(frame.command, frame.payload)}")
         except KeyboardInterrupt:
             pass
-    sock.close()
+    writer.close()
+    await writer.wait_closed()
 
 
 if __name__ == "__main__":

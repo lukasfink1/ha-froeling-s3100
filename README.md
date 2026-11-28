@@ -64,7 +64,9 @@ connected, do not connect other tools to the bridge.
 1. HACS → ⋮ → *Custom repositories* → add `https://github.com/Alexander423/ha-froeling-s3100` with type *Integration*.
 2. Install **Fröling Lambdatronic S3100** and restart Home Assistant.
 3. *Settings → Devices & services → Add integration → Fröling Lambdatronic S3100*.
-4. Enter the IP address and port of the bridge.
+4. Enter the bridge host and port, or a serialx URL such as
+   `esphome://HOST:6053/?port_name=Fröling`. Home Assistant URLs such as
+   `esphome-hass://...` and other serialx-supported URLs are passed through.
 
 Setup checks that the controller answers. The first start takes about 30 seconds,
 because the controller transmits its whole configuration at 9600 baud.
@@ -160,7 +162,10 @@ both are identical.
 ```python
 from froeling_s3100 import S3100Client
 
-client = S3100Client("192.168.178.60")
+# Traditional TCP bridge, or any URL supported by serialx:
+client = S3100Client("socket://192.168.178.60:4196")
+# Example ESPHome serial proxy:
+# client = S3100Client("esphome://192.168.178.42:6053/?port_name=Fröling")
 await client.start()
 catalog = await client.wait_ready(120)
 print(client.values)

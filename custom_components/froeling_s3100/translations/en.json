@@ -9,8 +9,8 @@
           "port": "Port"
         },
         "data_description": {
-          "host": "Hostname or IP address of the RS232-to-Ethernet bridge.",
-          "port": "TCP port of the bridge (Waveshare default: 4196)."
+          "host": "Host, TCP endpoint, or serialx URL (for example esphome://... or esphome-hass://...).",
+          "port": "TCP port of the bridge (ignored when Host is a URL; Waveshare default: 4196)."
         }
       },
       "reconfigure": {
@@ -20,8 +20,8 @@
           "port": "Port"
         },
         "data_description": {
-          "host": "Hostname or IP address of the RS232-to-Ethernet bridge.",
-          "port": "TCP port of the bridge (Waveshare default: 4196)."
+          "host": "Host, TCP endpoint, or serialx URL (for example esphome://... or esphome-hass://...).",
+          "port": "TCP port of the bridge (ignored when Host is a URL; Waveshare default: 4196)."
         }
       }
     },

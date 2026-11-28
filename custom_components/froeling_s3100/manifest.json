@@ -12,6 +12,6 @@
   "loggers": [
     "custom_components.froeling_s3100.s3100"
   ],
-  "requirements": [],
+  "requirements": ["serialx[esphome]>=1.10"],
   "version": "0.3.1"
 }

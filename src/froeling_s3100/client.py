@@ -28,6 +28,8 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
+import serialx
+
 from .catalog import (
     CONFIG_COMMANDS,
     CatalogBuilder,
@@ -123,7 +125,11 @@ Listener = Callable[[Event], None]
 
 
 class S3100Client:
-    """Maintains a session with an S3100 behind a transparent TCP bridge."""
+    """Maintains an S3100 session over any serialx-supported connection URL.
+
+    A plain hostname/IP retains the legacy TCP bridge behavior and uses
+    ``port``. A URL is passed directly to serialx.
+    """
 
     def __init__(
         self,
@@ -141,6 +147,7 @@ class S3100Client:
         write_timeout: float = 10.0,
         catalog: Catalog | None = None,
     ) -> None:
+        self.url = _connection_url(host, port)
         self.host = host
         self.port = port
         self.login_level = login_level
@@ -341,7 +348,7 @@ class S3100Client:
                 raise
             except (OSError, S3100Error) as err:
                 self.stats.last_error = f"{type(err).__name__}: {err}"
-                _LOGGER.warning("S3100 session to %s:%s ended: %s", self.host, self.port, err)
+                _LOGGER.warning("S3100 session to %s ended: %s", serialx.redact_uri(self.url), err)
             finally:
                 await self._close()
                 self._fail_pending(S3100ConnectionError("connection lost"))
@@ -361,11 +368,14 @@ class S3100Client:
         self._set_state(ConnectionState.CONNECTING)
         try:
             reader, writer = await asyncio.wait_for(
-                asyncio.open_connection(self.host, self.port), self._connect_timeout
+                serialx.open_serial_connection(url=self.url, baudrate=9600), self._connect_timeout
             )
         except (OSError, TimeoutError) as err:
             self.stats.connect_failures += 1
-            raise S3100ConnectionError(f"cannot connect to {self.host}:{self.port}: {err}") from err
+            raise S3100ConnectionError(f"cannot connect to {serialx.redact_uri(self.url)}: {err}") from err
+        except Exception as err:
+            self.stats.connect_failures += 1
+            raise S3100ConnectionError(f"cannot open {serialx.redact_uri(self.url)}: {err}") from err
         self._writer = writer
         self.stats.connects += 1
         self.stats.connected_since = time.time()
@@ -624,6 +634,13 @@ class S3100Client:
         self._emit(EventType.UNKNOWN_FRAME, entry)
 
 
+def _connection_url(address: str, port: int = DEFAULT_PORT) -> str:
+    """Accept a serialx URL or the legacy host and port pair."""
+    if "://" in address:
+        return address
+    return f"socket://{address}:{port}"
+
+
 async def async_probe(host: str, port: int = DEFAULT_PORT, *, timeout: float = 15.0) -> None:
     """Check that an S3100 answers the login behind ``host:port``.
 
@@ -632,9 +649,13 @@ async def async_probe(host: str, port: int = DEFAULT_PORT, *, timeout: float = 1
     login (wiring, baud rate or controller switched off).
     """
     try:
-        reader, writer = await asyncio.wait_for(asyncio.open_connection(host, port), min(timeout, 10))
-    except (OSError, TimeoutError) as err:
-        raise S3100ConnectionError(f"cannot connect to {host}:{port}: {err}") from err
+        url = _connection_url(host, port)
+        reader, writer = await asyncio.wait_for(
+            serialx.open_serial_connection(url=url, baudrate=9600), min(timeout, 10)
+        )
+    except Exception as err:
+        url = _connection_url(host, port)
+        raise S3100ConnectionError(f"cannot connect to {serialx.redact_uri(url)}: {err}") from err
     parser = FrameParser()
     loop = asyncio.get_running_loop()
     deadline = loop.time() + timeout
