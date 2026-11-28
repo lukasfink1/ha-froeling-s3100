@@ -3,30 +3,26 @@
     "step": {
       "user": {
         "title": "Fröling Lambdatronic S3100 verbinden",
-        "description": "Die S3100 ist über einen transparenten RS232-Ethernet-Wandler (z. B. Waveshare) angeschlossen, eingestellt als TCP-Server mit 9600 Baud, 8N1.",
+        "description": "Gib eine serialx-URL an, zum Beispiel socket://192.168.1.2:4196 oder esphome://... .",
         "data": {
-          "host": "Host",
-          "port": "Port"
+          "url": "Verbindungs-URL"
         },
         "data_description": {
-          "host": "Host, TCP-Adresse oder serialx-URL (zum Beispiel esphome://... oder esphome-hass://...).",
-          "port": "TCP-Port des Wandlers (bei URL ignoriert; Waveshare-Standard: 4196)."
+          "url": "Jede von serialx unterstützte URL, darunter socket://, esphome:// und esphome-hass://."
         }
       },
       "reconfigure": {
         "title": "Verbindung ändern",
         "data": {
-          "host": "Host",
-          "port": "Port"
+          "url": "Verbindungs-URL"
         },
         "data_description": {
-          "host": "Host, TCP-Adresse oder serialx-URL (zum Beispiel esphome://... oder esphome-hass://...).",
-          "port": "TCP-Port des Wandlers (bei URL ignoriert; Waveshare-Standard: 4196)."
+          "url": "Jede von serialx unterstützte URL, darunter socket://, esphome:// und esphome-hass://."
         }
       }
     },
     "error": {
-      "cannot_connect": "Der Wandler ist nicht erreichbar. Bitte IP-Adresse, Port und den Betriebsmodus TCP-Server prüfen.",
+      "cannot_connect": "Die angegebene serialx-URL kann nicht geöffnet werden.",
       "no_response": "Der Wandler ist erreichbar, aber die S3100 antwortet nicht. Bitte Verkabelung (TXD/RXD gekreuzt, GND), 9600 Baud 8N1 prüfen und ob der Kessel eingeschaltet ist.",
       "unknown": "Unerwarteter Fehler"
     },

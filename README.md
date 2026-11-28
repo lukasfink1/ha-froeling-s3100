@@ -64,7 +64,7 @@ connected, do not connect other tools to the bridge.
 1. HACS → ⋮ → *Custom repositories* → add `https://github.com/Alexander423/ha-froeling-s3100` with type *Integration*.
 2. Install **Fröling Lambdatronic S3100** and restart Home Assistant.
 3. *Settings → Devices & services → Add integration → Fröling Lambdatronic S3100*.
-4. Enter the bridge host and port, or a serialx URL such as
+4. Enter a serialx URL such as `socket://HOST:4196` or
    `esphome://HOST:6053/?port_name=Fröling`. Home Assistant URLs such as
    `esphome-hass://...` and other serialx-supported URLs are passed through.
 

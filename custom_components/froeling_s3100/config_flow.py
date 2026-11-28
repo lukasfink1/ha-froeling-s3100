@@ -7,15 +7,14 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
     CONF_ENABLE_WRITES,
+    CONF_URL,
     CONF_UPDATE_INTERVAL,
     DEFAULT_NAME,
-    DEFAULT_PORT,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     MAX_UPDATE_INTERVAL,
@@ -29,10 +28,7 @@ _LOGGER = logging.getLogger(__name__)
 
 CONNECTION_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_HOST): selector.TextSelector(),
-        vol.Required(CONF_PORT, default=DEFAULT_PORT): selector.NumberSelector(
-            selector.NumberSelectorConfig(min=1, max=65535, mode=selector.NumberSelectorMode.BOX)
-        ),
+        vol.Required(CONF_URL): selector.TextSelector(),
     }
 )
 
@@ -40,7 +36,7 @@ CONNECTION_SCHEMA = vol.Schema(
 async def _validate(user_input: dict[str, Any]) -> dict[str, str]:
     """Check that the controller answers. Returns form errors."""
     try:
-        await async_probe(user_input[CONF_HOST], user_input[CONF_PORT], timeout=PROBE_TIMEOUT)
+        await async_probe(user_input[CONF_URL], timeout=PROBE_TIMEOUT)
     except S3100ConnectionError:
         return {"base": "cannot_connect"}
     except S3100TimeoutError:
@@ -52,7 +48,7 @@ async def _validate(user_input: dict[str, Any]) -> dict[str, str]:
 
 
 def _normalize(user_input: dict[str, Any]) -> dict[str, Any]:
-    return {CONF_HOST: user_input[CONF_HOST].strip(), CONF_PORT: int(user_input[CONF_PORT])}
+    return {CONF_URL: user_input[CONF_URL].strip()}
 
 
 class FroelingConfigFlow(ConfigFlow, domain=DOMAIN):

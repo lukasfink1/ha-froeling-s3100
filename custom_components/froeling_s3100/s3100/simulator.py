@@ -15,6 +15,7 @@ import json
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .protocol import ACK, FrameParser, encode_frame
 
@@ -84,9 +85,12 @@ class SimulatedController:
         port: int = self._server.sockets[0].getsockname()[1]
         return port
 
-    async def start(self, host: str = "127.0.0.1", port: int = 0) -> None:
+    async def start(self, url: str = "socket://127.0.0.1:0") -> None:
         """Start listening."""
-        self._server = await asyncio.start_server(self._handle, host, port)
+        parsed = urlsplit(url)
+        if parsed.scheme != "socket" or parsed.hostname is None:
+            raise ValueError("simulator URL must use socket://host:port")
+        self._server = await asyncio.start_server(self._handle, parsed.hostname, parsed.port or 0)
 
     async def stop(self) -> None:
         """Stop the server and drop all clients."""
@@ -179,10 +183,10 @@ class SimulatedController:
 async def _main() -> None:  # pragma: no cover - manual development helper
     parser = argparse.ArgumentParser(description="Run a simulated S3100")
     parser.add_argument("capture", type=Path)
-    parser.add_argument("--port", type=int, default=4196)
+    parser.add_argument("--url", default="socket://0.0.0.0:4196", help="socket://host:port")
     args = parser.parse_args()
     sim = SimulatedController(Recording.from_jsonl(args.capture))
-    await sim.start("0.0.0.0", args.port)
+    await sim.start(args.url)
     print(f"Simulated S3100 listening on port {sim.port}")
     await asyncio.Event().wait()
 

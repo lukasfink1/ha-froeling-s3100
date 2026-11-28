@@ -3,30 +3,26 @@
     "step": {
       "user": {
         "title": "Connect Fröling Lambdatronic S3100",
-        "description": "The S3100 is connected through a transparent RS232-to-Ethernet bridge (e.g. Waveshare) configured as TCP server, 9600 baud, 8N1.",
+        "description": "Enter a serialx URL such as socket://192.168.1.2:4196 or esphome://... .",
         "data": {
-          "host": "Host",
-          "port": "Port"
+          "url": "Connection URL"
         },
         "data_description": {
-          "host": "Host, TCP endpoint, or serialx URL (for example esphome://... or esphome-hass://...).",
-          "port": "TCP port of the bridge (ignored when Host is a URL; Waveshare default: 4196)."
+          "url": "Any serialx-supported URL, including socket://, esphome:// and esphome-hass://."
         }
       },
       "reconfigure": {
         "title": "Change connection",
         "data": {
-          "host": "Host",
-          "port": "Port"
+          "url": "Connection URL"
         },
         "data_description": {
-          "host": "Host, TCP endpoint, or serialx URL (for example esphome://... or esphome-hass://...).",
-          "port": "TCP port of the bridge (ignored when Host is a URL; Waveshare default: 4196)."
+          "url": "Any serialx-supported URL, including socket://, esphome:// and esphome-hass://."
         }
       }
     },
     "error": {
-      "cannot_connect": "Cannot reach the bridge. Check the IP address, port and that the bridge works as TCP server.",
+      "cannot_connect": "Cannot open the configured serialx URL.",
       "no_response": "The bridge is reachable but the S3100 does not answer. Check the wiring (TXD/RXD crossed, GND), 9600 baud 8N1 and that the boiler is switched on.",
       "unknown": "Unexpected error"
     },

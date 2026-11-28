@@ -6,8 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent / "custom_components" / "froeling_s3100"
 COMMON = {
-    "common::config_flow::data::host": "Host",
-    "common::config_flow::data::port": "Port",
+    "common::config_flow::data::url": "Connection URL",
     "common::config_flow::error::unknown": "Unexpected error",
     "common::config_flow::abort::already_configured_device": "Device is already configured",
     "common::config_flow::abort::reconfigure_successful": "Re-configuration was successful",

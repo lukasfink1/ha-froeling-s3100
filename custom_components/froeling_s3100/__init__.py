@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import logging
 
-from homeassistant.const import CONF_HOST, CONF_PORT, EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_ENABLE_WRITES, DOMAIN, ONLINE_TIMEOUT, SETUP_TIMEOUT, STORAGE_VERSION
+from .const import CONF_ENABLE_WRITES, CONF_URL, DOMAIN, ONLINE_TIMEOUT, SETUP_TIMEOUT, STORAGE_VERSION
 from .coordinator import FroelingConfigEntry, FroelingCoordinator
 from .s3100 import Catalog, S3100Client, S3100TimeoutError, build_catalog
 
@@ -45,7 +45,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: FroelingConfigEntry) -> 
     """Set up the S3100 from a config entry."""
     store = _store(hass, entry.entry_id)
     cached = _load_cached_catalog(await store.async_load())
-    client = S3100Client(entry.data[CONF_HOST], entry.data[CONF_PORT], catalog=cached)
+    client = S3100Client(entry.data[CONF_URL], catalog=cached)
     await client.start()
     try:
         if cached is None:

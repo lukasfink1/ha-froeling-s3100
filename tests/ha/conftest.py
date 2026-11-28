@@ -8,12 +8,12 @@ from pathlib import Path
 from unittest.mock import PropertyMock, patch
 
 import pytest
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.froeling_s3100.const import (
     CONF_ENABLE_WRITES,
+    CONF_URL,
     CONF_UPDATE_INTERVAL,
     DOMAIN,
 )
@@ -68,7 +68,7 @@ def make_entry(sim: SimulatedController, *, writes: bool = False) -> MockConfigE
     return MockConfigEntry(
         domain=DOMAIN,
         title="Fröling S3100",
-        data={CONF_HOST: "127.0.0.1", CONF_PORT: sim.port},
+        data={CONF_URL: f"socket://127.0.0.1:{sim.port}"},
         options={CONF_UPDATE_INTERVAL: 1, CONF_ENABLE_WRITES: writes},
     )
 

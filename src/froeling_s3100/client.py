@@ -65,7 +65,6 @@ from .stats import Statistics
 
 _LOGGER = logging.getLogger(__name__)
 
-DEFAULT_PORT = 4196
 READ_SIZE = 1024
 MAX_M1_ERRORS = 3
 WRITABLE_KINDS = frozenset(
@@ -127,14 +126,12 @@ Listener = Callable[[Event], None]
 class S3100Client:
     """Maintains an S3100 session over any serialx-supported connection URL.
 
-    A plain hostname/IP retains the legacy TCP bridge behavior and uses
-    ``port``. A URL is passed directly to serialx.
+    The URL is passed directly to serialx.
     """
 
     def __init__(
         self,
-        host: str,
-        port: int = DEFAULT_PORT,
+        url: str,
         *,
         login_level: LoginLevel = LoginLevel.CUSTOMER,
         connect_timeout: float = 10.0,
@@ -147,9 +144,7 @@ class S3100Client:
         write_timeout: float = 10.0,
         catalog: Catalog | None = None,
     ) -> None:
-        self.url = _connection_url(host, port)
-        self.host = host
-        self.port = port
+        self.url = url
         self.login_level = login_level
         self._connect_timeout = connect_timeout
         self._idle_timeout = idle_timeout
@@ -216,7 +211,7 @@ class S3100Client:
         if self._task is not None:
             return
         self._stopping = False
-        self._task = asyncio.create_task(self._run(), name=f"s3100-{self.host}")
+        self._task = asyncio.create_task(self._run(), name=f"s3100-{serialx.redact_uri(self.url)}")
 
     async def stop(self) -> None:
         """Stop the session and close the connection."""
@@ -634,27 +629,18 @@ class S3100Client:
         self._emit(EventType.UNKNOWN_FRAME, entry)
 
 
-def _connection_url(address: str, port: int = DEFAULT_PORT) -> str:
-    """Accept a serialx URL or the legacy host and port pair."""
-    if "://" in address:
-        return address
-    return f"socket://{address}:{port}"
-
-
-async def async_probe(host: str, port: int = DEFAULT_PORT, *, timeout: float = 15.0) -> None:
-    """Check that an S3100 answers the login behind ``host:port``.
+async def async_probe(url: str, *, timeout: float = 15.0) -> None:
+    """Check that an S3100 answers the login at a serialx-supported URL.
 
     Raises :class:`S3100ConnectionError` if the bridge is unreachable and
     :class:`S3100TimeoutError` if the controller does not acknowledge the
     login (wiring, baud rate or controller switched off).
     """
     try:
-        url = _connection_url(host, port)
         reader, writer = await asyncio.wait_for(
             serialx.open_serial_connection(url=url, baudrate=9600), min(timeout, 10)
         )
     except Exception as err:
-        url = _connection_url(host, port)
         raise S3100ConnectionError(f"cannot connect to {serialx.redact_uri(url)}: {err}") from err
     parser = FrameParser()
     loop = asyncio.get_running_loop()

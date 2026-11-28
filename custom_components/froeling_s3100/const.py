@@ -8,7 +8,7 @@ DOMAIN: Final = "froeling_s3100"
 MANUFACTURER: Final = "Fröling"
 MODEL: Final = "Lambdatronic S3100"
 
-DEFAULT_PORT: Final = 4196
+CONF_URL: Final = "url"
 DEFAULT_NAME: Final = "Fröling S3100"
 
 CONF_UPDATE_INTERVAL: Final = "update_interval"

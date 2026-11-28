@@ -25,7 +25,7 @@ rules:
   test-before-setup: done
   unique-config-entry:
     status: done
-    comment: The controller has no serial number; entries are matched on host and port.
+    comment: The controller has no serial number; entries are matched on connection URL.
 
   # Silver
   action-exceptions: done

@@ -23,8 +23,7 @@ from froeling_s3100.simulator import Recording, SimulatedController
 
 def make_client(sim: SimulatedController) -> S3100Client:
     return S3100Client(
-        "127.0.0.1",
-        sim.port,
+        f"socket://127.0.0.1:{sim.port}",
         idle_timeout=1.0,
         login_retry_interval=0.2,
         backoff_min=0.05,
@@ -88,7 +87,7 @@ async def test_reconnect_after_drop(simulator: SimulatedController) -> None:
 
 
 async def test_unreachable_host_backs_off() -> None:
-    client = S3100Client("127.0.0.1", 1, connect_timeout=0.2, backoff_min=0.05, backoff_max=0.1)
+    client = S3100Client("socket://127.0.0.1:1", connect_timeout=0.2, backoff_min=0.05, backoff_max=0.1)
     await client.start()
     try:
         await asyncio.sleep(0.5)
@@ -150,15 +149,15 @@ async def test_write_guards(simulator: SimulatedController) -> None:
 
 
 async def test_probe(simulator: SimulatedController) -> None:
-    await async_probe("127.0.0.1", simulator.port, timeout=5)
+    await async_probe(f"socket://127.0.0.1:{simulator.port}", timeout=5)
 
 
 async def test_probe_failures(simulator: SimulatedController) -> None:
     with pytest.raises(S3100ConnectionError):
-        await async_probe("127.0.0.1", 1, timeout=1)
+        await async_probe("socket://127.0.0.1:1", timeout=1)
     simulator.ignore_logins = 10
     with pytest.raises(S3100TimeoutError):
-        await async_probe("127.0.0.1", simulator.port, timeout=0.5)
+        await async_probe(f"socket://127.0.0.1:{simulator.port}", timeout=0.5)
 
 
 async def test_cached_catalog_roundtrip(simulator: SimulatedController) -> None:
@@ -170,7 +169,7 @@ async def test_cached_catalog_roundtrip(simulator: SimulatedController) -> None:
         await client.stop()
     rebuilt = build_catalog(catalog.frames)
     assert [m.key for m in rebuilt.measurements] == [m.key for m in catalog.measurements]
-    cached = S3100Client("127.0.0.1", simulator.port, catalog=rebuilt)
+    cached = S3100Client(f"socket://127.0.0.1:{simulator.port}", catalog=rebuilt)
     assert cached.catalog is rebuilt
 
 

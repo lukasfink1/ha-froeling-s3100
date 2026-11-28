@@ -10,13 +10,13 @@ from dataclasses import asdict
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
-from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 
 from .coordinator import FroelingConfigEntry
+from .const import CONF_URL
 from .s3100 import FaultEvent, Parameter
 
-TO_REDACT = {CONF_HOST}
+TO_REDACT = {CONF_URL}
 
 
 def _fault(fault: FaultEvent) -> dict[str, Any]:

@@ -7,12 +7,12 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.config_entries import SOURCE_USER
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.froeling_s3100.const import (
     CONF_ENABLE_WRITES,
+    CONF_URL,
     CONF_UPDATE_INTERVAL,
     DOMAIN,
 )
@@ -33,11 +33,11 @@ async def test_user_flow(hass: HomeAssistant, simulator: SimulatedController) ->
     assert result["type"] is FlowResultType.FORM
     with patch("custom_components.froeling_s3100.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_HOST: " 127.0.0.1 ", CONF_PORT: simulator.port}
+            result["flow_id"], {CONF_URL: f" socket://127.0.0.1:{simulator.port} "}
         )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Fröling S3100"
-    assert result["data"] == {CONF_HOST: "127.0.0.1", CONF_PORT: simulator.port}
+    assert result["data"] == {CONF_URL: f"socket://127.0.0.1:{simulator.port}"}
 
 
 @pytest.mark.parametrize(
@@ -51,7 +51,7 @@ async def test_user_flow(hass: HomeAssistant, simulator: SimulatedController) ->
 async def test_user_flow_errors(
     hass: HomeAssistant, simulator: SimulatedController, setup: str, error: str
 ) -> None:
-    port = 1 if setup == "closed" else simulator.port
+    url = "socket://127.0.0.1:1" if setup == "closed" else f"socket://127.0.0.1:{simulator.port}"
     simulator.ignore_logins = 100 if setup == "silent" else 0
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     with (
@@ -63,7 +63,7 @@ async def test_user_flow_errors(
         else nullcontext()
     ):
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_HOST: "127.0.0.1", CONF_PORT: port}
+            result["flow_id"], {CONF_URL: url}
         )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": error}
@@ -72,7 +72,7 @@ async def test_user_flow_errors(
     simulator.ignore_logins = 0
     with patch("custom_components.froeling_s3100.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_HOST: "127.0.0.1", CONF_PORT: simulator.port}
+            result["flow_id"], {CONF_URL: f"socket://127.0.0.1:{simulator.port}"}
         )
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
@@ -81,7 +81,7 @@ async def test_user_flow_already_configured(hass: HomeAssistant, simulator: Simu
     make_entry(simulator).add_to_hass(hass)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_HOST: "127.0.0.1", CONF_PORT: simulator.port}
+        result["flow_id"], {CONF_URL: f"socket://127.0.0.1:{simulator.port}"}
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
@@ -90,22 +90,22 @@ async def test_user_flow_already_configured(hass: HomeAssistant, simulator: Simu
 async def test_reconfigure(hass: HomeAssistant, simulator: SimulatedController) -> None:
     entry = make_entry(simulator)
     entry.add_to_hass(hass)
-    hass.config_entries.async_update_entry(entry, data={CONF_HOST: "127.0.0.1", CONF_PORT: 2})
+    hass.config_entries.async_update_entry(entry, data={CONF_URL: "socket://127.0.0.1:2"})
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.FORM
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_HOST: "127.0.0.1", CONF_PORT: 1}
+        result["flow_id"], {CONF_URL: "socket://127.0.0.1:1"}
     )
     assert result["errors"] == {"base": "cannot_connect"}
 
     with patch("custom_components.froeling_s3100.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_HOST: "127.0.0.1", CONF_PORT: simulator.port}
+            result["flow_id"], {CONF_URL: f"socket://127.0.0.1:{simulator.port}"}
         )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
-    assert entry.data[CONF_PORT] == simulator.port
+    assert entry.data[CONF_URL] == f"socket://127.0.0.1:{simulator.port}"
 
 
 async def test_reconfigure_duplicate(hass: HomeAssistant, simulator: SimulatedController) -> None:
@@ -113,10 +113,10 @@ async def test_reconfigure_duplicate(hass: HomeAssistant, simulator: SimulatedCo
     entry.add_to_hass(hass)
     other = make_entry(simulator)
     other.add_to_hass(hass)
-    hass.config_entries.async_update_entry(other, data={CONF_HOST: "10.0.0.2", CONF_PORT: 4196})
+    hass.config_entries.async_update_entry(other, data={CONF_URL: "socket://10.0.0.2:4196"})
     result = await other.start_reconfigure_flow(hass)
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_HOST: "127.0.0.1", CONF_PORT: simulator.port}
+        result["flow_id"], {CONF_URL: f"socket://127.0.0.1:{simulator.port}"}
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"

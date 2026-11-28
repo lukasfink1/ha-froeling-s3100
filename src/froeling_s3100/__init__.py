@@ -2,7 +2,6 @@
 
 from .catalog import build_catalog
 from .client import (
-    DEFAULT_PORT,
     ConnectionState,
     Event,
     EventType,
@@ -32,7 +31,6 @@ from .models import (
 __version__ = "0.1.0"
 
 __all__ = [
-    "DEFAULT_PORT",
     "Catalog",
     "ConnectionState",
     "Event",

@@ -92,7 +92,7 @@ async def test_setup_and_measurements(hass: HomeAssistant, simulator: SimulatedC
 
 
 async def test_setup_not_ready(hass: HomeAssistant) -> None:
-    entry = MockConfigEntry(domain=DOMAIN, data={"host": "127.0.0.1", "port": 1})
+    entry = MockConfigEntry(domain=DOMAIN, data={"url": "socket://127.0.0.1:1"})
     entry.add_to_hass(hass)
     with patch("custom_components.froeling_s3100.SETUP_TIMEOUT", 0.3):
         await hass.config_entries.async_setup(entry.entry_id)
@@ -290,7 +290,7 @@ async def test_diagnostics(
     entry = make_entry(simulator)
     await setup_entry(hass, entry)
     diag = await get_diagnostics_for_config_entry(hass, hass_client, entry)
-    assert diag["entry"]["data"]["host"] == "**REDACTED**"
+    assert diag["entry"]["data"]["url"] == "**REDACTED**"
     assert diag["connection"]["state"] == "ready"
     assert diag["connection"]["statistics"]["frames_rx"]["MA"] == 35
     assert len(diag["catalog"]["measurements"]) == 35
